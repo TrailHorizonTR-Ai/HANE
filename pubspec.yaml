@@ -1,0 +1,18 @@
+name: butcem
+description: Hane - ev bütçesi, kartlar, krediler ve maaş takibi (Windows ve web/iPhone).
+publish_to: 'none'
+version: 3.0.0+1
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/hane_logo.png
