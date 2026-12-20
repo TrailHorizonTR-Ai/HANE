@@ -6,7 +6,7 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Hane - ev bütçesi, kartlar, krediler ve maaş takibi">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#111318">
+  <meta name="theme-color" content="#062F23">
 
   <!-- iPhone: ana ekrana eklenince tam ekran uygulama gibi açılır -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -19,9 +19,12 @@
   <title>Hane</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    html, body { background: #111318; margin: 0; }
+    /* Üst kısım uygulamanın koyu yeşil başlığıyla, alt kısım menü çubuğuyla aynı renk:
+       iPhone'da ekranın kenarlarında farklı renkte şerit kalmaz. */
+    html, body { height: 100%; margin: 0; background: linear-gradient(#062F23 0 50%, #FFFFFF 50% 100%); }
+    @media (prefers-color-scheme: dark) { html, body { background: linear-gradient(#052A1F 0 50%, #131920 50% 100%); } }
     #yukleniyor { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 14px; background: #FFF9F0; font: 600 16px -apple-system, "Segoe UI", sans-serif; color: #0E6A4C; }
+      gap: 14px; background: #F2F4F7; font: 700 16px -apple-system, "Segoe UI", sans-serif; color: #0E6A4C; }
     #yukleniyor img { width: 96px; height: 96px; border-radius: 22px; }
   </style>
 </head>

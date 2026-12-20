@@ -78,14 +78,14 @@ Widget ozetView(BuildContext c, Ctx x) {
   final exLabel = x.mode == 'yil' ? '${r.sd.year} yılında' : '${ymLabel(months.first)} ayında';
 
   return PageBody([
-    if (st.all('card').isNotEmpty || st.all('loan').isNotEmpty) Padding(padding: const EdgeInsets.only(top: 22), child: payBubble(c, ex, exLabel)),
+    if (st.all('card').isNotEmpty || st.all('loan').isNotEmpty) payBubble(c, ex, exLabel),
     Sec(hero: true, children: [
-      Text('${x.label} toplam harcama', style: TextStyle(fontWeight: FontWeight.w600, color: Pal.of(c).mut)),
+      Text('${x.label} toplam harcama', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: Pal.of(c).mut)),
       Padding(padding: const EdgeInsets.fromLTRB(0, 4, 0, 6), child: Text(tl(tot), style: bigNum(c))),
       changeLine(c, tot, prev, prevName[x.mode]!, prevWord[x.mode]!),
       if (salaryLine != null) salaryLine,
       const SizedBox(height: 18),
-      Metro([for (final k in segs) (by[k.k]!, hex(k.c))]),
+      Metro([for (final k in segs) (by[k.k]!, hex(k.c))], h: 14),
       Legend([for (final k in segs) ('${k.n} ${pct(by[k.k]! / tot * 100)}', hex(k.c))]),
       if (tot > 0)
         () {
@@ -117,39 +117,113 @@ Widget ozetView(BuildContext c, Ctx x) {
   ]);
 }
 
+/// Banka kartı görünümlü ödeme özeti.
 Widget payBubble(BuildContext c, Expected ex, String label) {
-  final p = Pal.of(c);
-  Widget box(String t, double v, String? sub, Color col) => Container(
-        width: 230,
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        decoration: BoxDecoration(color: p.bg, borderRadius: BorderRadius.circular(14), border: Border(top: BorderSide(color: col, width: 5))),
+  final ph = isPhone(c);
+  Widget box(IconData i, String t, double v, String? sub, Color col) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .1),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: .12)),
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Small(t, w: FontWeight.w600),
-          const SizedBox(height: 2),
-          Text(tl(v), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, height: 1.2, fontFeatures: tabular)),
-          if (sub != null) Small(sub),
+          Row(children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(color: col, borderRadius: BorderRadius.circular(9)),
+              child: Icon(i, size: 16, color: Colors.white),
+            ),
+            const SizedBox(width: 8),
+            Text(t, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+          ]),
+          const SizedBox(height: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(tl(v),
+                style:
+                    const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -.4, fontFeatures: tabular)),
+          ),
+          if (sub != null) ...[
+            const SizedBox(height: 3),
+            Text(sub, style: TextStyle(color: Colors.white.withValues(alpha: .7), fontSize: 12, height: 1.35, fontWeight: FontWeight.w600)),
+          ],
         ]),
       );
-  final left = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-    Text('$label ödenmesi beklenen', style: TextStyle(fontWeight: FontWeight.w600, color: p.mut)),
-    const SizedBox(height: 4),
-    Text(tl(ex.total), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800, height: 1.05, letterSpacing: -.5, fontFeatures: tabular)),
-    const SizedBox(height: 4),
-    Small('kart borçları ve kredi taksitleri'),
-  ]);
-  final boxes = Wrap(spacing: 10, runSpacing: 10, children: [
+  final items = [
     if (ex.cardCount > 0)
-      box('Kartlar', ex.cards, ex.cardDebt > 0 ? 'dönem borcu ${tl0(ex.cardDebt)} + taksitler ${tl0(ex.cardInst)}' : 'kart taksitleri', cRed),
+      box(Icons.credit_card_rounded, 'Kartlar', ex.cards,
+          ex.cardDebt > 0 ? 'Dönem borcu ${tl0(ex.cardDebt)} + taksitler ${tl0(ex.cardInst)}' : 'Kart taksitleri', cRed),
     if (ex.loanCount > 0 || ex.loan > 0)
-      box('Krediler', ex.loan, '${ex.loanCount} taksit${ex.loanPaidCount > 0 ? ' · ${ex.loanPaidCount} tanesi ödendi (${tl0(ex.loanPaid)})' : ''}', cPurple),
+      box(Icons.account_balance_rounded, 'Krediler', ex.loan,
+          '${ex.loanCount} taksit${ex.loanPaidCount > 0 ? ' · ${ex.loanPaidCount} tanesi ödendi (${tl0(ex.loanPaid)})' : ''}', cPurple),
+  ];
+  final left = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+    Row(children: [
+      Expanded(
+        child: Text('${label[0].toUpperCase()}${label.substring(1)} ödenmesi beklenen',
+            style: TextStyle(color: Colors.white.withValues(alpha: .75), fontWeight: FontWeight.w700, fontSize: 13.5)),
+      ),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(color: cMustard, borderRadius: BorderRadius.circular(20)),
+        child: const Text('Ödemeler', style: TextStyle(color: Color(0xFF2A1A00), fontWeight: FontWeight.w800, fontSize: 11.5)),
+      ),
+    ]),
+    const SizedBox(height: 8),
+    FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(tl(ex.total),
+          style: TextStyle(color: Colors.white, fontSize: ph ? 36 : 44, fontWeight: FontWeight.w800, height: 1.05, letterSpacing: -1.2, fontFeatures: tabular)),
+    ),
+    const SizedBox(height: 6),
+    Text('Kart borçları ve kredi taksitleri', style: TextStyle(color: Colors.white.withValues(alpha: .6), fontSize: 13, fontWeight: FontWeight.w600)),
   ]);
   return Container(
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(22)),
-    child: LayoutBuilder(
-      builder: (c, cs) => cs.maxWidth < 700
-          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [left, const SizedBox(height: 16), boxes])
-          : Row(crossAxisAlignment: CrossAxisAlignment.center, children: [Expanded(child: left), const SizedBox(width: 16), boxes]),
+    margin: const EdgeInsets.only(top: 14),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0F2C24), Color(0xFF16493A), Color(0xFF1F6A52)]),
+      borderRadius: BorderRadius.circular(26),
+      boxShadow: const [BoxShadow(color: Color(0x40062F23), blurRadius: 28, offset: Offset(0, 12), spreadRadius: -6)],
     ),
+    clipBehavior: Clip.antiAlias,
+    child: Stack(children: [
+      Positioned(
+        right: -50,
+        top: -70,
+        child: Container(
+          width: 200,
+          height: 200,
+          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: .07), width: 28)),
+        ),
+      ),
+      Positioned(
+        right: 40,
+        bottom: -90,
+        child: Container(width: 160, height: 160, decoration: BoxDecoration(shape: BoxShape.circle, color: cMustard.withValues(alpha: .08))),
+      ),
+      Padding(
+        padding: EdgeInsets.all(ph ? 18 : 24),
+        child: LayoutBuilder(builder: (c, cs) {
+          final row = items.isEmpty
+              ? const SizedBox.shrink()
+              : cs.maxWidth < 330 && items.length > 1
+                  ? Column(children: [items[0], const SizedBox(height: 10), items[1]])
+                  : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(width: 10), Expanded(child: items[i])],
+                    ]);
+          return cs.maxWidth < 700
+              ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [left, const SizedBox(height: 18), row])
+              : Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  Expanded(child: left),
+                  const SizedBox(width: 20),
+                  SizedBox(width: items.length > 1 ? 470 : 240, child: row),
+                ]);
+        }),
+      ),
+    ]),
   );
 }

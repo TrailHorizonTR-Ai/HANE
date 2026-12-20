@@ -19,36 +19,58 @@ import 'widgets.dart';
 import 'win.dart' as win;
 
 Future<void> openSheet(BuildContext context, String title, Widget Function(BuildContext) body) {
+  Widget head(BuildContext c, Pal p, {bool sheet = false}) => Padding(
+        padding: EdgeInsets.fromLTRB(sheet ? 20 : 24, sheet ? 0 : 18, 14, 8),
+        child: Row(children: [
+          Expanded(child: Text(title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -.4))),
+          IconButton(
+            tooltip: 'Kapat',
+            onPressed: () => Navigator.of(c).pop(),
+            style: IconButton.styleFrom(backgroundColor: p.card, minimumSize: const Size(42, 42)),
+            icon: const Icon(Icons.close_rounded, size: 22),
+          ),
+        ]),
+      );
+  // Telefonda alttan açılan sayfa, bilgisayarda ortada pencere.
+  if (MediaQuery.of(context).size.width < 600) {
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (c) {
+        final p = Pal.of(c);
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.94),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(c).viewInsets.bottom),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              head(c, p, sheet: true),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.of(c).padding.bottom),
+                  child: body(c),
+                ),
+              ),
+            ]),
+          ),
+        );
+      },
+    );
+  }
   return showDialog(
     context: context,
     builder: (c) {
       final p = Pal.of(c);
       return Dialog(
-        backgroundColor: p.bg,
+        backgroundColor: p.surf,
         surfaceTintColor: Colors.transparent,
-        insetPadding: EdgeInsets.all(MediaQuery.of(c).size.width < 600 ? 10 : 24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        insetPadding: const EdgeInsets.all(24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 640, maxHeight: MediaQuery.of(c).size.height * 0.92),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(22, 16, 14, 8),
-              child: Row(children: [
-                Expanded(child: Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
-                IconButton(
-                  tooltip: 'Kapat',
-                  onPressed: () => Navigator.of(c).pop(),
-                  style: IconButton.styleFrom(backgroundColor: p.card, minimumSize: const Size(44, 44)),
-                  icon: const Icon(Icons.close),
-                ),
-              ]),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(MediaQuery.of(c).size.width < 600 ? 14 : 22, 4, MediaQuery.of(c).size.width < 600 ? 14 : 22, 22),
-                child: body(c),
-              ),
-            ),
+            head(c, p),
+            Flexible(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(24, 4, 24, 24), child: body(c))),
           ]),
         ),
       );
@@ -58,15 +80,17 @@ Future<void> openSheet(BuildContext context, String title, Widget Function(Build
 
 InputDecoration deco(BuildContext c, {String? hint}) {
   final p = Pal.of(c);
-  OutlineInputBorder b(Color col) => OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: col, width: 1.5));
+  OutlineInputBorder b(Color col, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: col, width: w));
   return InputDecoration(
     hintText: hint,
     isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+    filled: true,
+    fillColor: p.card,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     border: b(p.ln),
     enabledBorder: b(p.ln),
-    focusedBorder: b(cBlue),
-    hintStyle: TextStyle(color: p.mut),
+    focusedBorder: b(Theme.of(c).colorScheme.primary, 1.6),
+    hintStyle: TextStyle(color: p.mut, fontWeight: FontWeight.w500),
   );
 }
 
@@ -79,10 +103,10 @@ class Lbl extends StatelessWidget {
   Widget build(BuildContext c) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text.rich(TextSpan(text: label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), children: [
+          Text.rich(TextSpan(text: label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14), children: [
             if (hint != null) TextSpan(text: '  $hint', style: TextStyle(fontWeight: FontWeight.w400, fontSize: 13, color: Pal.of(c).mut)),
           ])),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           child,
         ]),
       );

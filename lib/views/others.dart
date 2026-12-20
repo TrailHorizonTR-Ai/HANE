@@ -32,47 +32,46 @@ Widget marketView(BuildContext c, Ctx x) {
   final list = [...msubs, const Cat('yok', 'Ayrıntısız', '#c3c7ce')].where((k) => (o[k.k] ?? 0) > 0).toList()..sort((a, b) => o[b.k]!.compareTo(o[a.k]!));
   final mx = math.max(1.0, list.fold(0.0, (a, k) => math.max(a, o[k.k]!)));
   return PageBody([
-    Sec(hero: true, children: [
-      Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(color: cGreen, borderRadius: BorderRadius.circular(20)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Market fişini gir', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
-          const SizedBox(height: 8),
-          const Text(
-              'Fişin fotoğrafını ya da e-arşiv PDF’ini tarat; mağaza, tarih, ürünler, KDV ve kart kendiliğinden doldurulsun. Market harcaman ürün kategorilerine göre ayrılır.',
-              style: TextStyle(color: Colors.white)),
-          const SizedBox(height: 14),
-          Wrap(spacing: 10, runSpacing: 10, children: [
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF0B3D24),
-                minimumSize: const Size(0, 54),
-                padding: const EdgeInsets.symmetric(horizontal: 22),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-              ),
-              onPressed: () => scanReceipt(c, st),
-              icon: const Icon(Icons.document_scanner_outlined),
-              label: const Text('Fiş tara (fotoğraf / PDF)'),
+    Container(
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(gradient: brandGradient, borderRadius: BorderRadius.circular(22)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Market fişini gir', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -.4)),
+        const SizedBox(height: 8),
+        const Text(
+            'Fişin fotoğrafını ya da e-arşiv PDF’ini tarat; mağaza, tarih, ürünler, KDV ve kart kendiliğinden doldurulsun. Market harcaman ürün kategorilerine göre ayrılır.',
+            style: TextStyle(color: Color(0xD9FFFFFF), height: 1.45)),
+        const SizedBox(height: 16),
+        Wrap(spacing: 10, runSpacing: 10, children: [
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: cMustard,
+              foregroundColor: const Color(0xFF2A1A00),
+              minimumSize: const Size(0, 52),
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, fontFamily: 'Manrope'),
             ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white.withValues(alpha: .18),
-                foregroundColor: Colors.white,
-                minimumSize: const Size(0, 54),
-                padding: const EdgeInsets.symmetric(horizontal: 22),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-              ),
-              onPressed: () => receiptForm(c, st, {}),
-              child: const Text('Elle gir'),
+            onPressed: () => scanReceipt(c, st),
+            icon: const Icon(Icons.document_scanner_outlined),
+            label: const Text('Fiş tara (fotoğraf / PDF)'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: .18),
+              foregroundColor: Colors.white,
+              minimumSize: const Size(0, 54),
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, fontFamily: 'Manrope'),
             ),
-          ]),
+            onPressed: () => receiptForm(c, st, {}),
+            child: const Text('Elle gir'),
+          ),
         ]),
-      ),
-    ]),
+      ]),
+    ),
     Sec(title: 'Market · ${x.label}', children: [
       Text(tl(tot), style: bigNum(c)),
       const SizedBox(height: 6),
@@ -227,24 +226,25 @@ class _CardTileState extends State<_CardTile> {
 
     return CardBox(
       color: col,
+      topBorder: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        InkWell(
-          borderRadius: BorderRadius.circular(10),
+        GestureDetector(
           onTap: () => setState(() => open = !open),
           child: Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text((cd['name'] ?? '') as String, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                  Small([cd['bank'] ?? '', lim > 0 ? 'Limit ${tl(lim)}' : '', '$active aktif taksit'].where((x) => (x as String).isNotEmpty).join(' · ')),
-                ]),
-              ),
-              Icon(open ? Icons.expand_less : Icons.expand_more, size: 28, color: p.mut),
-            ]),
+            child: PlasticCard(
+              color: col,
+              name: (cd['name'] ?? '') as String,
+              bank: [cd['bank'] ?? '', '$active aktif taksit'].where((x) => (x as String).isNotEmpty).join(' · '),
+              label: 'TOPLAM BORÇ',
+              amount: tl(s.total),
+              footLeft: day > 0 ? 'Son ödeme ${fd(ymd(nextDue(day)))} · ${dueTxt(nextDue(day))}' : 'Son ödeme günü girilmemiş',
+              footRight: lim > 0 ? 'Limit ${tl0(lim)}' : null,
+              trailing: Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 28, color: Colors.white),
+            ),
           ),
         ),
-        Kpis(bg: p.bg, minW: 150, [
+        Kpis(bg: p.surf, minW: 150, [
           Kpi('Önceki aydan kalan dönem borcu', tl(s.debt)),
           Kpi('Son ödeme', day > 0 ? fd(ymd(nextDue(day))) : '—', day > 0 ? dueTxt(nextDue(day)) : 'gün girilmemiş'),
           Kpi('Bu ayki taksitler', tl(s.monthInst)),
@@ -254,7 +254,7 @@ class _CardTileState extends State<_CardTile> {
         if (open) ...[
           if (lim > 0) ...[
             const SizedBox(height: 12),
-            Bar(used / lim * 100, col, h: 14, bg: p.bg),
+            Bar(used / lim * 100, col, h: 12, bg: p.surf),
             const SizedBox(height: 4),
             Small('Limit kullanımı ${pct(used / lim * 100)} · Kullanılabilir yaklaşık ${tl(math.max(0, lim - used))}'),
           ],
@@ -550,9 +550,9 @@ class _LoanCardState extends State<_LoanCard> {
         Small('${f.total} taksitten ${f.paid} tanesi ödendi${f.overdue > 0 ? ' · ${f.overdue} taksidin tarihi geçti' : ''}',
             color: f.overdue > 0 ? cRed : null, w: f.overdue > 0 ? FontWeight.w600 : null),
         const SizedBox(height: 8),
-        Bar(f.total > 0 ? f.paid / f.total * 100 : 0, col, h: 14, bg: p.bg),
+        Bar(f.total > 0 ? f.paid / f.total * 100 : 0, col, h: 12, bg: p.surf),
         const SizedBox(height: 14),
-        Kpis(bg: p.bg, [
+        Kpis(bg: p.surf, [
           Kpi('Toplam borç', tl(f.totalAmt), principal > 0 && f.totalAmt > principal ? 'faiz ve masraf ≈ ${tl0(f.totalAmt - principal)}' : '${f.total} taksit'),
           Kpi('Ödenen', tl(f.paidAmt), f.totalAmt > 0 ? pct(f.paidAmt / f.totalAmt * 100) : null, cGreen),
           Kpi('Kalan borç', tl(f.remAmt)),
